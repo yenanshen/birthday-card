@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎂 王露生日快乐！</title>
+    <style>
+        /* 重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            overflow: hidden;
+            background: #0b0b2b;
+            font-family: 'Comic Sans MS', 'Segoe UI', sans-serif;
+            height: 100vh;
+            height: 100dvh; /* 移动端地址栏适配 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            color: white;
+            text-shadow: 0 0 20px rgba(255, 200, 200, 0.8);
+        }
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        /* ========== 通用页面容器 ========== */
+        .page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 10;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .page.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.95);
+        }
+
+        /* ========== 第一页：密码输入界面 ========== */
+        #passwordPage {
+            background: rgba(11, 11, 43, 0.97);
+            z-index: 100;
+        }
+        .lock-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+        .password-title {
+            font-size: 2rem;
+            background: linear-gradient(45deg, #ff9a9e, #fad0c4, #fbc2eb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            letter-spacing: 3px;
+        }
+        .password-subtitle {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 30px;
+        }
+        .password-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            width: 100%;
+            max-width: 480px;
+            padding: 0 16px;
+        }
+        .password-input {
+            width: 280px;
+            padding: 15px 20px;
+            font-size: 1.2rem;
+            font-family: inherit;
+            text-align: center;
+            letter-spacing: 8px;
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 105, 180, 0.5);
+            border-radius: 50px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        .password-input:focus {
+            border-color: #ff6b9d;
+            box-shadow: 0 0 20px rgba(255, 107, 157, 0.5);
+        }
+        .password-input::placeholder {
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.4);
+        }
+        .password-btn {
+            margin-left: 10px;
+            padding: 15px 25px;
+            font-size: 1rem;
+            font-family: inherit;
+            color: white;
+            background: linear-gradient(45deg, #ff6b9d, #c44569);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .password-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 107, 157, 0.6);
+        }
+        .password-error {
+            margin-top: 15px;
+            color: #ff6b6b;
+            font-size: 0.9rem;
+            height: 20px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .password-error.show {
+            opacity: 1;
+        }
+        .password-hint {
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* ========== 第二页：视频播放 ========== */
+        #videoPage .content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 20px;
+        }
+        .birthday-video {
+            width: 360px;
+            max-width: 80vw;
+            height: auto;
+            border-radius: 20px;
+            filter: drop-shadow(0 0 30px rgba(255, 105, 180, 0.7));
+            animation: float 3s ease-in-out infinite;
+            object-fit: cover;
+        }
+        .video-title {
+            font-size: 2.5rem;
+            margin: 20px 0 10px;
+            letter-spacing: 4px;
+            background: linear-gradient(45deg, #ff9a9e, #fad0c4, #fbc2eb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .video-sub {
+            font-size: 1.5rem;
+            background: linear-gradient(45deg, #a18cd1, #fbc2eb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: bold;
+        }
+
+        /* ========== 第三页：信封 + 散文诗 ========== */
+        #letterPage {
+            background: rgba(11, 11, 43, 0.95);
+        }
+        /* 信封容器 */
+        .envelope-container {
+            position: relative;
+            width: 400px;
+            max-width: 90vw;
+            height: 260px;
+            margin-bottom: 30px;
+            perspective: 1000px;
+        }
+        /* 信封主体 */
+        .envelope {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ffd1dc, #ffb6c1);
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(255, 105, 180, 0.4);
+            overflow: hidden;
+        }
+        /* 信封翻盖 */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: linear-gradient(135deg, #ff9eb5, #ff7a9c);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top center;
+            transition: transform 1s ease;
+            z-index: 3;
+        }
+        .envelope-flap.open {
+            transform: rotateX(180deg);
+        }
+        /* 信封正面三角（底部） */
+        .envelope-front {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60%;
+            background: linear-gradient(135deg, #ffb6c1, #ff9eb5);
+            clip-path: polygon(0 40%, 50% 100%, 100% 40%, 100% 100%, 0 100%);
+            z-index: 2;
+        }
+        /* 信纸 */
+        .letter-paper {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 85%;
+            height: 80%;
+            background: #fff9f9;
+            border-radius: 4px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 1;
+            transition: transform 1.2s ease 0.5s, top 1.2s ease 0.5s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .letter-paper.slide-up {
+            top: -120%;
+            transform: translate(-50%, 0) scale(1.3);
+        }
+        /* 信封上的爱心封蜡 */
+        .wax-seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50px;
+            height: 50px;
+            background: radial-gradient(circle, #e74c3c, #c0392b);
+            border-radius: 50%;
+            z-index: 4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        .wax-seal.fall {
+            opacity: 0;
+            transform: translate(-50%, 200px) rotate(180deg);
+        }
+        /* 打开信封提示 */
+        .open-hint {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            white-space: nowrap;
+            animation: pulse-text 1.5s ease-in-out infinite;
+        }
+        @keyframes pulse-text {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* 散文诗显示区域 */
+        .poem-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            background: rgba(255, 249, 249, 0.97);
+            border-radius: 15px;
+            padding: 40px 35px;
+            box-shadow: 0 20px 60px rgba(255, 105, 180, 0.3);
+            z-index: 20;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.8s ease;
+        }
+        .poem-container.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .poem-title {
+            text-align: center;
+            font-size: 1.5rem;
+            color: #c44569;
+            margin-bottom: 25px;
+            letter-spacing: 3px;
+            font-weight: bold;
+        }
+        .poem-text {
+            font-size: 1.05rem;
+            line-height: 2;
+            color: #444;
+            text-align: justify;
+            text-shadow: none;
+            font-family: '楷体', 'KaiTi', 'STKaiti', serif;
+            letter-spacing: 1px;
+        }
+        .poem-text .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.2em;
+            background: #c44569;
+            margin-left: 2px;
+            vertical-align: text-bottom;
+            animation: blink 0.6s infinite;
+        }
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+        .poem-sign {
+            text-align: right;
+            margin-top: 25px;
+            font-size: 0.95rem;
+            color: #888;
+            font-style: italic;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* ========== 移动端适配 ========== */
+        button {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        @media (max-width: 480px) {
+            .password-title {
+                font-size: 1.6rem;
+                letter-spacing: 2px;
+                text-align: center;
+                padding: 0 12px;
+            }
+            .password-subtitle {
+                text-align: center;
+                padding: 0 12px;
+            }
+            .password-input-wrap {
+                flex-direction: column;
+                padding: 0 20px;
+            }
+            .password-input {
+                width: 100%;
+                max-width: 320px;
+            }
+            .password-btn {
+                width: 100%;
+                max-width: 320px;
+                margin-left: 0;
+                padding: 14px 25px;
+            }
+            .video-title {
+                font-size: 1.7rem;
+                letter-spacing: 2px;
+            }
+            .video-sub {
+                font-size: 1.2rem;
+            }
+            .poem-container {
+                padding: 28px 20px;
+                width: 92%;
+            }
+            .poem-title {
+                font-size: 1.25rem;
+            }
+            .poem-text {
+                font-size: 0.95rem;
+                line-height: 1.9;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="fireworksCanvas"></canvas>
+
+    <!-- ========== 第一页：密码输入 ========== -->
+    <div class="page" id="passwordPage">
+        <div class="lock-icon">🔒</div>
+        <div class="password-title">王露的生日惊喜</div>
+        <div class="password-subtitle">请输入密码，解锁专属祝福</div>
+        <div class="password-input-wrap">
+            <input type="password" class="password-input" id="passwordInput" placeholder="请输入密码" maxlength="20" autocomplete="off">
+            <button class="password-btn" id="passwordBtn">解锁</button>
+        </div>
+        <div class="password-error" id="passwordError">密码不正确，再想想吧～</div>
+        <div class="password-hint">💡 提示：答案是你的生日（4位数字，如0101）</div>
+    </div>
+
+    <!-- ========== 第二页：视频播放 ========== -->
+    <div class="page hidden" id="videoPage">
+        <div class="content">
+            <video class="birthday-video" id="birthdayVideo" playsinline>
+                <source src="https://aka.doubaocdn.com/s/2OJUJeUtsP" type="video/mp4">
+                您的浏览器不支持视频播放。
+            </video>
+            <div class="video-title">🎉 王露 生日快乐 🎉</div>
+            <div class="video-sub">✨ 20岁，美好刚刚开始 ✨</div>
+        </div>
+    </div>
+
+    <!-- ========== 第三页：信封 + 散文诗 ========== -->
+    <div class="page hidden" id="letterPage">
+        <div class="envelope-container" id="envelopeContainer">
+            <div class="envelope">
+                <div class="letter-paper" id="letterPaper"></div>
+                <div class="envelope-front"></div>
+            </div>
+            <div class="envelope-flap" id="envelopeFlap"></div>
+            <div class="wax-seal" id="waxSeal">❤️</div>
+            <div class="open-hint" id="openHint">点击信封，打开来自朋友的信</div>
+        </div>
+    </div>
+
+    <!-- 散文诗弹窗 -->
+    <div class="poem-container" id="poemContainer">
+        <div class="poem-title">致 王露</div>
+        <div class="poem-text" id="poemText"><span class="cursor"></span></div>
+        <div class="poem-sign">—— 你的朋友<br>2026年8月15日</div>
+    </div>
+
+    <script>
+        // ==================== 配置区 ====================
+        // 在这里修改密码（当前默认：王露的生日4位数字，如0814）
+        const CORRECT_PASSWORD = '0815';
+        // 打字速度（毫秒/字），数字越小越快
+        const TYPING_SPEED = 80;
+        // 散文诗内容
+        const POEM = `王露，二十岁的风，恰好吹到你面前。
+
+认识你这些日子，像捧着一杯温茶，不烫，却暖到心底。我们分享过深夜的心事，也笑过那些不值一提的小事。你总说日子平淡，可在我眼里，有你在的时光都闪着光。
+
+二十岁，是崭新的篇章。愿你往后的路，有繁花铺路，有星光点灯；愿你想做的事都能做成，想见的人都能见到；愿你永远像现在这样，眼里有光，心中有暖。
+
+生日快乐，我的朋友。愿我们的友谊，岁岁年年，不减当年。`;
+        // ================================================
+
+        // ========== 第一页：密码验证 ==========
+        const passwordPage = document.getElementById('passwordPage');
+        const videoPage = document.getElementById('videoPage');
+        const letterPage = document.getElementById('letterPage');
+        const passwordInput = document.getElementById('passwordInput');
+        const passwordBtn = document.getElementById('passwordBtn');
+        const passwordError = document.getElementById('passwordError');
+        const birthdayVideo = document.getElementById('birthdayVideo');
+
+        function checkPassword() {
+            const input = passwordInput.value.trim();
+            if (input === CORRECT_PASSWORD) {
+                // 密码正确，进入视频页
+                passwordPage.classList.add('hidden');
+                videoPage.classList.remove('hidden');
+                // 播放视频（带声音）
+                birthdayVideo.muted = false;
+                birthdayVideo.play().catch(function(e) {
+                    console.log('视频播放失败:', e);
+                });
+            } else {
+                passwordError.classList.add('show');
+                passwordInput.value = '';
+                passwordInput.focus();
+                setTimeout(function() {
+                    passwordError.classList.remove('show');
+                }, 2000);
+            }
+        }
+
+        passwordBtn.addEventListener('click', checkPassword);
+        passwordInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') checkPassword();
+        });
+        // 自动聚焦输入框
+        window.addEventListener('load', function() {
+            passwordInput.focus();
+        });
+
+        // ========== 视频播放三遍后进入信封页 ==========
+        let playCount = 0;
+        const TOTAL_PLAYS = 2; // 总共播放几遍
+
+        birthdayVideo.addEventListener('ended', function() {
+            playCount++;
+            if (playCount < TOTAL_PLAYS) {
+                // 还没播完三遍，重新播放
+                birthdayVideo.currentTime = 0;
+                birthdayVideo.play().catch(function(e) {
+                    console.log('重播失败:', e);
+                });
+            } else {
+                // 播完三遍，进入信封页
+                setTimeout(function() {
+                    videoPage.classList.add('hidden');
+                    letterPage.classList.remove('hidden');
+                }, 800);
+            }
+        });
+
+        // ========== 第三页：信封打开 ==========
+        const envelopeContainer = document.getElementById('envelopeContainer');
+        const envelopeFlap = document.getElementById('envelopeFlap');
+        const waxSeal = document.getElementById('waxSeal');
+        const letterPaper = document.getElementById('letterPaper');
+        const openHint = document.getElementById('openHint');
+        const poemContainer = document.getElementById('poemContainer');
+        const poemText = document.getElementById('poemText');
+
+        let envelopeOpened = false;
+
+        envelopeContainer.addEventListener('click', function() {
+            if (envelopeOpened) return;
+            envelopeOpened = true;
+            openHint.style.display = 'none';
+
+            // 1. 封蜡掉落
+            waxSeal.classList.add('fall');
+
+            // 2. 翻盖打开
+            setTimeout(function() {
+                envelopeFlap.classList.add('open');
+            }, 400);
+
+            // 3. 信纸滑出并放大
+            setTimeout(function() {
+                letterPaper.classList.add('slide-up');
+            }, 1000);
+
+            // 4. 显示散文诗弹窗并开始打字
+            setTimeout(function() {
+                poemContainer.classList.add('show');
+                typePoem();
+            }, 2000);
+        });
+
+        // ========== 打字机效果 ==========
+        function typePoem() {
+            poemText.innerHTML = '<span class="cursor"></span>';
+            const cursor = poemText.querySelector('.cursor');
+            let index = 0;
+
+            function type() {
+                if (index < POEM.length) {
+                    const char = POEM[index];
+                    if (char === '\n') {
+                        cursor.before(document.createElement('br'));
+                    } else {
+                        const span = document.createElement('span');
+                        span.textContent = char;
+                        cursor.before(span);
+                    }
+                    index++;
+                    setTimeout(type, TYPING_SPEED);
+                } else {
+                    // 打字完成后，触发放烟花形成 Hello Kitty 图案
+                    setTimeout(function() {
+                        formHelloKitty();
+                    }, 800);
+                }
+            }
+            type();
+        }
+
+        // ====== 烟花 Canvas（背景） ======
+        const canvas = document.getElementById('fireworksCanvas');
+        const ctx = canvas.getContext('2d');
+        let W, H;
+        function resize() {
+            W = canvas.width = window.innerWidth;
+            H = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                const angle = Math.random() * 2 * Math.PI;
+                const speed = Math.random() * 5 + 1.5;
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.alpha = 1;
+                this.decay = 0.006 + Math.random() * 0.012;
+                this.size = 1.5 + Math.random() * 2;
+                this.gravity = 0.04;
+                this.friction = 0.985;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += this.gravity;
+                this.vx *= this.friction;
+                this.vy *= this.friction;
+                this.alpha -= this.decay;
+                this.size *= 0.997;
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha > 0 ? this.alpha : 0;
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        class Rocket {
+            constructor() {
+                this.x = Math.random() * W;
+                this.y = H;
+                const angle = -Math.PI / 2 + (Math.random() - 0.5) * 0.5;
+                const speed = 6 + Math.random() * 4;
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.trail = [];
+                this.alive = true;
+                this.color = `hsl(${Math.random() * 360}, 100%, 70%)`;
+                this.maxTrail = 15;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += 0.012;
+                this.trail.push({ x: this.x, y: this.y });
+                if (this.trail.length > this.maxTrail) this.trail.shift();
+                if (this.y < 60 || this.vy > 0) this.alive = false;
+            }
+            draw() {
+                ctx.save();
+                for (let i = 0; i < this.trail.length; i++) {
+                    const t = this.trail[i];
+                    const progress = i / this.trail.length;
+                    ctx.globalAlpha = progress * 0.9;
+                    ctx.fillStyle = this.color;
+                    ctx.shadowBlur = 6;
+                    ctx.shadowColor = this.color;
+                    ctx.beginPath();
+                    ctx.arc(t.x, t.y, 1.5 * progress + 0.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        const particles = [];
+        const rockets = [];
+        const helloKittyParticles = [];
+        const colors = ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3', '#54a0ff', '#5f27cd', '#01a3a4', '#f368e0', '#ffd93d', '#ff9ff3', '#ff6b9d'];
+
+        function explode(x, y) {
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const count = 180 + Math.floor(Math.random() * 60);
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle(x, y, color));
+            }
+        }
+
+        // ========== Hello Kitty 图案粒子 ==========
+        class HelloKittyParticle {
+            constructor(startX, startY, targetX, targetY, color) {
+                this.x = startX;
+                this.y = startY;
+                this.targetX = targetX;
+                this.targetY = targetY;
+                this.color = color;
+                this.vx = 0;
+                this.vy = 0;
+                this.alpha = 0;
+                this.size = 2 + Math.random() * 1.5;
+                this.arrived = false;
+                this.delay = Math.random() * 60;
+                this.frame = 0;
+                this.breathPhase = Math.random() * Math.PI * 2;
+            }
+            update() {
+                this.frame++;
+                if (this.frame < this.delay) {
+                    this.alpha = Math.min(1, this.alpha + 0.05);
+                    return;
+                }
+                if (!this.arrived) {
+                    const dx = this.targetX - this.x;
+                    const dy = this.targetY - this.y;
+                    this.vx = dx * 0.06;
+                    this.vy = dy * 0.06;
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    this.alpha = Math.min(1, this.alpha + 0.03);
+                    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) {
+                        this.x = this.targetX;
+                        this.y = this.targetY;
+                        this.arrived = true;
+                    }
+                } else {
+                    this.breathPhase += 0.05;
+                    this.alpha = 0.7 + Math.sin(this.breathPhase) * 0.3;
+                }
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        // 生成 Hello Kitty 形状坐标点
+        function generateHelloKittyPoints(cx, cy, scale) {
+            const points = [];
+            const white = '#ffffff';
+            const black = '#333333';
+            const yellow = '#ffd93d';
+            const pink = '#ff6b9d';
+            const red = '#e74c3c';
+
+            // 脸轮廓
+            const faceR = 80 * scale;
+            for (let i = 0; i < 60; i++) {
+                const angle = (i / 60) * Math.PI * 2;
+                points.push({ x: cx + Math.cos(angle) * faceR, y: cy + Math.sin(angle) * faceR + 10 * scale, color: white });
+            }
+            for (let i = 0; i < 40; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const r = Math.random() * faceR * 0.85;
+                points.push({ x: cx + Math.cos(angle) * r, y: cy + Math.sin(angle) * r + 10 * scale, color: white });
+            }
+
+            // 左耳
+            for (let i = 0; i < 15; i++) {
+                const t = i / 15;
+                points.push({ x: cx - 55 * scale + 30 * scale * t, y: cy - 50 * scale - 40 * scale * t, color: white });
+                points.push({ x: cx - 25 * scale + 20 * scale * t, y: cy - 90 * scale + 40 * scale * t, color: white });
+            }
+            for (let i = 0; i < 8; i++) {
+                points.push({ x: cx - 30 * scale + (Math.random() - 0.5) * 25 * scale, y: cy - 65 * scale + (Math.random() - 0.5) * 20 * scale, color: white });
+            }
+
+            // 右耳
+            for (let i = 0; i < 15; i++) {
+                const t = i / 15;
+                points.push({ x: cx + 5 * scale + 20 * scale * t, y: cy - 50 * scale - 40 * scale * t, color: white });
+                points.push({ x: cx + 25 * scale + 30 * scale * t, y: cy - 90 * scale + 40 * scale * t, color: white });
+            }
+            for (let i = 0; i < 8; i++) {
+                points.push({ x: cx + 30 * scale + (Math.random() - 0.5) * 25 * scale, y: cy - 65 * scale + (Math.random() - 0.5) * 20 * scale, color: white });
+            }
+
+            // 左眼
+            const eyeR = 7 * scale;
+            for (let i = 0; i < 12; i++) {
+                const angle = (i / 12) * Math.PI * 2;
+                points.push({ x: cx - 25 * scale + Math.cos(angle) * eyeR, y: cy - 5 * scale + Math.sin(angle) * eyeR * 1.3, color: black });
+            }
+            for (let i = 0; i < 6; i++) {
+                points.push({ x: cx - 25 * scale + (Math.random() - 0.5) * eyeR, y: cy - 5 * scale + (Math.random() - 0.5) * eyeR * 1.3, color: black });
+            }
+
+            // 右眼
+            for (let i = 0; i < 12; i++) {
+                const angle = (i / 12) * Math.PI * 2;
+                points.push({ x: cx + 25 * scale + Math.cos(angle) * eyeR, y: cy - 5 * scale + Math.sin(angle) * eyeR * 1.3, color: black });
+            }
+            for (let i = 0; i < 6; i++) {
+                points.push({ x: cx + 25 * scale + (Math.random() - 0.5) * eyeR, y: cy - 5 * scale + (Math.random() - 0.5) * eyeR * 1.3, color: black });
+            }
+
+            // 鼻子
+            const noseR = 5 * scale;
+            for (let i = 0; i < 10; i++) {
+                const angle = (i / 10) * Math.PI * 2;
+                points.push({ x: cx + Math.cos(angle) * noseR, y: cy + 8 * scale + Math.sin(angle) * noseR * 0.8, color: yellow });
+            }
+            for (let i = 0; i < 4; i++) {
+                points.push({ x: cx + (Math.random() - 0.5) * noseR, y: cy + 8 * scale + (Math.random() - 0.5) * noseR * 0.8, color: yellow });
+            }
+
+            // 左胡须
+            for (let h = 0; h < 3; h++) {
+                const yOffset = (h - 1) * 10 * scale;
+                for (let i = 0; i < 6; i++) {
+                    const t = i / 6;
+                    points.push({ x: cx - 40 * scale - t * 35 * scale, y: cy + 5 * scale + yOffset + t * (h === 0 ? -3 : h === 2 ? 3 : 0) * scale, color: black });
+                }
+            }
+
+            // 右胡须
+            for (let h = 0; h < 3; h++) {
+                const yOffset = (h - 1) * 10 * scale;
+                for (let i = 0; i < 6; i++) {
+                    const t = i / 6;
+                    points.push({ x: cx + 40 * scale + t * 35 * scale, y: cy + 5 * scale + yOffset + t * (h === 0 ? 3 : h === 2 ? -3 : 0) * scale, color: black });
+                }
+            }
+
+            // 蝴蝶结（左耳下方）
+            const bowCx = cx - 35 * scale;
+            const bowCy = cy - 45 * scale;
+            for (let i = 0; i < 15; i++) {
+                const angle = (i / 15) * Math.PI * 2;
+                points.push({ x: bowCx - 10 * scale + Math.cos(angle) * 12 * scale, y: bowCy + Math.sin(angle) * 8 * scale, color: red });
+            }
+            for (let i = 0; i < 15; i++) {
+                const angle = (i / 15) * Math.PI * 2;
+                points.push({ x: bowCx + 10 * scale + Math.cos(angle) * 12 * scale, y: bowCy + Math.sin(angle) * 8 * scale, color: red });
+            }
+            for (let i = 0; i < 8; i++) {
+                points.push({ x: bowCx + (Math.random() - 0.5) * 8 * scale, y: bowCy + (Math.random() - 0.5) * 10 * scale, color: pink });
+            }
+
+            return points;
+        }
+
+        // 触发放烟花形成 Hello Kitty
+        function formHelloKitty() {
+            const cx = W / 2;
+            const cy = H / 2 - 30;
+            const scale = Math.min(W, H) / 700;
+            const points = generateHelloKittyPoints(cx, cy, scale);
+            points.forEach(function(p) {
+                const startX = Math.random() * W;
+                const startY = H + Math.random() * 100;
+                helloKittyParticles.push(new HelloKittyParticle(startX, startY, p.x, p.y, p.color));
+            });
+        }
+
+        let frameCount = 0;
+        function animate() {
+            frameCount++;
+            if (helloKittyParticles.length === 0 && frameCount % 22 === 0) {
+                rockets.push(new Rocket());
+            } else if (helloKittyParticles.length > 0 && frameCount % 60 === 0) {
+                rockets.push(new Rocket());
+            }
+            for (let i = rockets.length - 1; i >= 0; i--) {
+                const r = rockets[i];
+                r.update();
+                if (!r.alive) {
+                    explode(r.x, r.y);
+                    rockets.splice(i, 1);
+                }
+            }
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.update();
+                if (p.alpha <= 0 || p.y > H + 20) {
+                    particles.splice(i, 1);
+                }
+            }
+            for (let i = 0; i < helloKittyParticles.length; i++) {
+                helloKittyParticles[i].update();
+            }
+            ctx.clearRect(0, 0, W, H);
+            ctx.fillStyle = 'rgba(11, 11, 43, 0.15)';
+            ctx.fillRect(0, 0, W, H);
+            rockets.forEach(r => r.draw());
+            particles.forEach(p => p.draw());
+            helloKittyParticles.forEach(p => p.draw());
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>
